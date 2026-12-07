@@ -1,4 +1,4 @@
-//! # nf-type — Forma NF type and logos
+//! # nf-type — Sculta NF type and logos
 //!
 //! Real fonts and SVG logos as clean 2D regions, ready for `nf-soft` (puff, round_extrude)
 //! or plain extrusion. Pure Rust, no dependencies, WebAssembly-safe.

@@ -1,4 +1,4 @@
-//! Forma NF operations for Forma-Pipe (book chapters 4 and 5).
+//! Sculta NF operations for Sculta-Pipe (book chapters 4 and 5).
 //!
 //! Call [`register`] once (it is idempotent) before evaluating scripts. It adds:
 //!
@@ -11,12 +11,12 @@
 //!   from any outline. `parts="name"` makes one part per glyph (`name_0`, `name_1`, ... in group
 //!   `name`), so pages can animate letters one by one.
 //!
-//! Built-in Forma names always win; nothing here changes how an existing script behaves.
+//! Built-in Sculta names always win; nothing here changes how an existing script behaves.
 
-use forma_core::math::Vec3;
-use forma_core::{Material, PolyMesh, Scene};
-use forma_lang::registry::{self, ExtCtx, ExtOp};
-use forma_lang::Value;
+use sculta_core::math::Vec3;
+use sculta_core::{Material, PolyMesh, Scene};
+use sculta_lang::registry::{self, ExtCtx, ExtOp};
+use sculta_lang::Value;
 use nf_soft::{EdgeProfile, Profile, PuffOptions, Region2, RoundOptions, Sides};
 use nf_type::{FillRule, Font};
 use std::collections::HashMap;
@@ -49,7 +49,7 @@ const ROUND_KW: &[&str] =
     &["outline", "holes", "depth", "r", "segs", "profile", "top_only", "res", "plane", "parts", "color"];
 const PILLOW_KW: &[&str] = &["outline", "holes", "depth", "r", "bulge", "res", "plane", "parts", "color"];
 
-pub const TOPIC_TYPE: &str = "Forma NF type (nf eval): fonts, text and SVG as 2D outlines, then any soft op makes the solid.\n\
+pub const TOPIC_TYPE: &str = "Sculta NF type (nf eval): fonts, text and SVG as 2D outlines, then any soft op makes the solid.\n\
 f = font(\"fonts/Fraunces.ttf\", wght=900, opsz=144, SOFT=100, WONK=1)  [axes=\"TAG=v,..\" for other axes; instance=\"Bold\"; index= for .ttc]\n\
   .ttf/.otf/.ttc/.woff (TrueType + CFF, variable fvar/gvar/HVAR/avar, GPOS/kern kerning). Not yet: WOFF2, CFF2, ligatures/complex shaping.\n\
 w = text_outline(\"pips\", font=f, height=2.32, tracking=-0.02)  [height = cap height; size= em size instead; leading= (x em),\n\
@@ -62,7 +62,7 @@ Then: letters = puff(w, depth=0.46, edge=0.1, profile=\"soft\", parts=\"toy\")  
 Text/SVG outlines stand up in the XZ plane facing -Y (front view); raw point lists lie flat in XY. Override with plane=.\n\
 Files obey --no-fs / --fs-root like load(). Fonts whose licence forbids embedding raise a warning.";
 
-pub const TOPIC_SOFT: &str = "Forma NF soft shapes: outline -> closed watertight solid (outline = text_outline/svg_outline value, [(x,y),...] with holes=[[...]], or [outer, hole, ...]).\n\
+pub const TOPIC_SOFT: &str = "Sculta NF soft shapes: outline -> closed watertight solid (outline = text_outline/svg_outline value, [(x,y),...] with holes=[[...]], or [outer, hole, ...]).\n\
 puff(o, depth=auto, edge=0.1*depth, profile=round|soft|cushion|dome|[(t,h),...], res=size/80, sides=both|top, smooth=0)\n\
   Inflates like a pillow (Poisson membrane), so thin strokes stay proportionally thin; all glyphs of one call share one scale.\n\
 round_extrude(o, depth=0.2, r=0.04, segs=5, profile=circle|chamfer|cove|ogee|[(t,h),...], top_only=false, res=size/40)\n\
@@ -71,7 +71,7 @@ pillow(o, depth, r, bulge=0.3*r): round_extrude whose faces bulge (toast, soap, 
 Common: plane=xy|xz, parts=\"name\" (one part per glyph: name_0.. in group name; returns the count), color=(r,g,b), at=, rot=.\n\
 Tags: top bottom side. Lint: WT=ok NM=0 B=0 expected for every result.";
 
-/// Register the NF ops and spec topics into Forma-Pipe. Safe to call more than once.
+/// Register the NF ops and spec topics into Sculta-Pipe. Safe to call more than once.
 pub fn register() -> Result<(), String> {
     static DONE: OnceLock<Result<(), String>> = OnceLock::new();
     DONE.get_or_init(|| {

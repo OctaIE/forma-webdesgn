@@ -3,7 +3,7 @@
 //! `cargo run --release -p nf-soft --example puff_text -- FONT "pips" OUT_PREFIX [axis=value ...]`
 //! writes OUT_PREFIX.glb and OUT_PREFIX.png (front / right / top / iso preview).
 
-use forma_core::mesh::PolyMesh;
+use sculta_core::mesh::PolyMesh;
 use nf_soft::{puff_fields, puff_from_fields, round_extrude, PuffOptions, Region2, RoundOptions};
 use nf_type::{layout, resolve, Font, Size, TextStyle};
 use std::time::Instant;
@@ -59,7 +59,7 @@ fn main() -> Result<(), String> {
         } else {
             puff_from_fields(fields, *res, &PuffOptions { u_ref: Some(u_ref), ..opts.clone() }, 1)?
         };
-        let inv = forma_core::invariants::MeshInvariants::compute(&m);
+        let inv = sculta_core::invariants::MeshInvariants::compute(&m);
         println!("{ch}: {}  min angle {:.1}°", inv.summary_line(&ch.to_string()), rep.min_angle_deg);
         tris += m.faces.len();
         let off = all.verts.len();
@@ -74,8 +74,8 @@ fn main() -> Result<(), String> {
     }
     all.rotate_deg(90.0, 0.0, 0.0);
     println!("{} glyphs, {tris} triangles, meshing+fields {:?}, total {:?}", prepared.len(), t_mesh, t0.elapsed());
-    forma_core::export::write_glb(&all, std::path::Path::new(&format!("{}.glb", a[2])), true)?;
-    forma_core::render::render_quad_png(&all, std::path::Path::new(&format!("{}.png", a[2])), 900)?;
-    forma_core::render::render_view_png(&all, std::path::Path::new(&format!("{}.iso.png", a[2])), 1100, "iso")?;
+    sculta_core::export::write_glb(&all, std::path::Path::new(&format!("{}.glb", a[2])), true)?;
+    sculta_core::render::render_quad_png(&all, std::path::Path::new(&format!("{}.png", a[2])), 900)?;
+    sculta_core::render::render_view_png(&all, std::path::Path::new(&format!("{}.iso.png", a[2])), 1100, "iso")?;
     Ok(())
 }

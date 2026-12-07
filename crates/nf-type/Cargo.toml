@@ -1,6 +1,6 @@
 [package]
 name = "nf-type"
-description = "Forma NF: real type and logos. TrueType/OpenType/variable fonts, kerning, layout and SVG outlines as 2D contours (no dependencies, WebAssembly-safe)."
+description = "Sculta NF: real type and logos. TrueType/OpenType/variable fonts, kerning, layout and SVG outlines as 2D contours (no dependencies, WebAssembly-safe)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

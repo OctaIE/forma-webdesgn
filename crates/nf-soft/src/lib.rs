@@ -1,6 +1,6 @@
-//! # nf-soft — Forma NF soft shapes
+//! # nf-soft — Sculta NF soft shapes
 //!
-//! Turn clean 2D regions (outer boundary + holes, e.g. from `nf-type`) into watertight Forma
+//! Turn clean 2D regions (outer boundary + holes, e.g. from `nf-type`) into watertight Sculta
 //! meshes with a hand-made look:
 //!
 //! - [`puff`]: inflate an outline like a pillow or clay letter. The height comes from the
@@ -19,8 +19,8 @@ pub mod field;
 pub mod tri;
 
 use field::{poisson, EdgeIndex};
-use forma_core::math::Vec3;
-use forma_core::mesh::PolyMesh;
+use sculta_core::math::Vec3;
+use sculta_core::mesh::PolyMesh;
 use tri::{Tri2, P2};
 
 /// A 2D region: counter-clockwise outer loop and clockwise holes (as `nf_type::Region`).
@@ -566,7 +566,7 @@ fn assemble(parts: &[(&Tri2, Vec<f64>, Vec<f64>)], op_id: u32, smooth_angle: f64
 #[cfg(test)]
 mod tests {
     use super::*;
-    use forma_core::invariants::MeshInvariants;
+    use sculta_core::invariants::MeshInvariants;
 
     fn disk(r: f64, n: usize) -> Region2 {
         Region2 { outer: (0..n).map(|i| {

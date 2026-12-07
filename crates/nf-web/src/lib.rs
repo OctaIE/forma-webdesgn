@@ -1,7 +1,7 @@
-//! nf-web: small, fast web files (Forma NF, book chapter 9).
+//! nf-web: small, fast web files (Sculta NF, book chapter 9).
 //!
 //! - [`pack`]: quantize (`KHR_mesh_quantization`), weld, reorder and meshopt-compress
-//!   (`EXT_meshopt_compression`) any glTF/GLB — Forma's own exports and Blender's alike.
+//!   (`EXT_meshopt_compression`) any glTF/GLB — Sculta's own exports and Blender's alike.
 //! - [`report`]: measure download size, triangles, draw calls and texture GPU memory
 //!   against named budgets, and say what was not checked.
 //! - [`meshopt`]: pure-Rust meshoptimizer codecs (no C++ toolchain, WebAssembly-friendly).

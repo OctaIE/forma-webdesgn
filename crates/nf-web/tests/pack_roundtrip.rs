@@ -1,9 +1,9 @@
-//! Pack a Forma-made scene and check the packed file still describes the same world-space
+//! Pack a Sculta-made scene and check the packed file still describes the same world-space
 //! geometry (area, signed volume, bounds), using nf-web's own decoder.
 
-use forma_core::math::Vec3;
-use forma_core::primitives::{make_box, make_sphere, make_torus};
-use forma_core::Scene;
+use sculta_core::math::Vec3;
+use sculta_core::primitives::{make_box, make_sphere, make_torus};
+use sculta_core::Scene;
 use nf_web::gltf::{arr, node_world_matrices, transform_point};
 use nf_web::{pack, Doc, PackOptions, PositionMode};
 use serde_json::Value;

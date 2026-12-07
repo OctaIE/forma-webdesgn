@@ -1,11 +1,11 @@
-//! End-to-end: Forma-Pipe scripts using the NF ops, with fonts and SVGs passed as request
+//! End-to-end: Sculta-Pipe scripts using the NF ops, with fonts and SVGs passed as request
 //! assets (no files on disk, so the same paths work in sandboxed mode).
 
 #[path = "../../nf-type/tests/support/testfont.rs"]
 mod testfont;
 
-use forma_core::{Observation, Scene};
-use forma_lang::{eval_script, Dialect};
+use sculta_core::{Observation, Scene};
+use sculta_lang::{eval_script, Dialect};
 
 fn scene() -> Scene {
     nf_ops::register().expect("register");
@@ -147,6 +147,6 @@ fn bad_input_errors_are_clear() {
         let err = eval_script(&mut s, Dialect::Pipe, src).unwrap_err();
         assert!(err.contains(want), "{src}\n-> {err}");
     }
-    assert!(forma_lang::spec_topic("soft").unwrap().contains("puff("));
-    assert!(forma_lang::spec_topic("type").unwrap().contains("text_outline("));
+    assert!(sculta_lang::spec_topic("soft").unwrap().contains("puff("));
+    assert!(sculta_lang::spec_topic("type").unwrap().contains("text_outline("));
 }

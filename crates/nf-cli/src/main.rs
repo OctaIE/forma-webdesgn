@@ -1,19 +1,19 @@
-//! `nf`: the Forma NF command line (book chapter 3.3). Wraps the add-on crates.
+//! `nf`: the Sculta NF command line (book chapter 3.3). Wraps the add-on crates.
 
 use nf_web::{pack, report, Doc, PackOptions, PositionMode};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const USAGE: &str = "nf: Forma NF tools
+const USAGE: &str = "nf: Sculta NF tools
 
-  nf eval [script.forma|-] [--out file.glb|.step|.3mf|.stl|.obj|.svg|.png ...] [--render preview.png]
+  nf eval [script.sculta|-] [--out file.glb|.step|.3mf|.stl|.obj|.svg|.png ...] [--render preview.png]
           [--size 512] [--view quad|front|right|top|iso] [--scene] [--web out.web.glb] [--critique]
           [--no-strict] [--no-fs] [--fs-root DIR] [--unit m|cm|mm] [--json]
-      Forma-Pipe plus the NF ops: font, text_outline, svg_outline, puff, round_extrude, pillow.
+      Sculta-Pipe plus the NF ops: font, text_outline, svg_outline, puff, round_extrude, pillow.
       --out may repeat. --web exports the scene GLB and packs it for the web in one step.
 
   nf spec [--topic type|soft|deform|curves|uv|remesh|scene]
-      The Forma-Pipe reference with the NF additions.
+      The Sculta-Pipe reference with the NF additions.
 
   nf pack <in.glb|in.gltf> [-o out.glb] [--budget hero|page|none] [--report out.json]
           [--positions quantized|float] [--pos-tol-mm 0.5 | --pos-bits 8..16] [--normal-bits 8|16] [--color-bits 8|16]
@@ -204,8 +204,8 @@ fn cmd_spec(raw: &[String]) -> Result<(), String> {
     a.check_known(&["--topic"])?;
     nf_ops::register()?;
     match a.get("--topic") {
-        Some(t) => println!("{}", forma_lang::spec_topic(t)?),
-        None => println!("{}\n{NF_SPEC}", forma_lang::SPEC_PIPE),
+        Some(t) => println!("{}", sculta_lang::spec_topic(t)?),
+        None => println!("{}\n{NF_SPEC}", sculta_lang::SPEC_PIPE),
     }
     Ok(())
 }
@@ -228,12 +228,12 @@ fn cmd_eval(raw: &[String]) -> Result<(), String> {
         Some(p) => std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?,
     };
     nf_ops::register()?;
-    let mut scene = forma_core::Scene::new();
+    let mut scene = sculta_core::Scene::new();
     scene.strict_manifold = !a.has("--no-strict");
     scene.allow_fs_import = !a.has("--no-fs");
     scene.fs_import_root = a.get("--fs-root").map(PathBuf::from);
     if let Some(u) = a.get("--unit") {
-        scene.unit = forma_core::Unit::parse(u)?;
+        scene.unit = sculta_core::Unit::parse(u)?;
     }
     let size: usize = match a.get("--size") {
         Some(v) => v.parse().ok().filter(|n| (16..=4096).contains(n)).ok_or_else(|| format!("--size: expected 16..4096, got '{v}'"))?,
@@ -241,7 +241,7 @@ fn cmd_eval(raw: &[String]) -> Result<(), String> {
     };
     let view = a.get("--view").unwrap_or("quad");
     let all_parts = a.has("--scene");
-    let obs = forma_lang::eval_script(&mut scene, forma_lang::Dialect::Pipe, &src)?;
+    let obs = sculta_lang::eval_script(&mut scene, sculta_lang::Dialect::Pipe, &src)?;
     let objects = scene.part_names().len() + scene.total_instance_count();
     let mut outs: Vec<&str> = a.all("-o");
     outs.extend(a.all("--out"));
@@ -278,7 +278,7 @@ fn cmd_eval(raw: &[String]) -> Result<(), String> {
         std::fs::write(web, &out).map_err(|e| format!("{web}: {e}"))?;
         web_line = Some(format!("web: {web} {} -> {} bytes", bytes.len(), out.len()));
     }
-    let lint = a.has("--critique").then(|| scene.lint(forma_core::LintOptions::default()));
+    let lint = a.has("--critique").then(|| scene.lint(sculta_core::LintOptions::default()));
     if a.has("--json") {
         let mut v = serde_json::to_value(&obs).map_err(|e| e.to_string())?;
         if let (Some(o), Some(l)) = (v.as_object_mut(), &lint) {

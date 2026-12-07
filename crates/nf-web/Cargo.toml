@@ -1,6 +1,6 @@
 [package]
 name = "nf-web"
-description = "Forma NF: small, fast web files. Quantizes, reorders and meshopt-compresses any .glb, and reports web budgets."
+description = "Sculta NF: small, fast web files. Quantizes, reorders and meshopt-compresses any .glb, and reports web budgets."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,4 +13,4 @@ serde_json = "1.0"
 workspace = true
 
 [dev-dependencies]
-forma-core = { path = "../forma-core" }
+sculta-core = { path = "../sculta-core" }

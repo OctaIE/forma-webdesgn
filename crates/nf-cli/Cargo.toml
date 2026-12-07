@@ -1,6 +1,6 @@
 [package]
 name = "nf-cli"
-description = "Forma NF command line: `nf pack`, `nf report`, `nf eval` with the NF operations."
+description = "Sculta NF command line: `nf pack`, `nf report`, `nf eval` with the NF operations."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,8 +13,8 @@ path = "src/main.rs"
 [dependencies]
 nf-web = { path = "../nf-web" }
 nf-ops = { path = "../nf-ops" }
-forma-core = { path = "../forma-core" }
-forma-lang = { path = "../forma-lang" }
+sculta-core = { path = "../sculta-core" }
+sculta-lang = { path = "../sculta-lang" }
 serde_json = "1.0"
 
 [lints]

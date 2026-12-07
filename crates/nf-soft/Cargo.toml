@@ -1,0 +1,16 @@
+[package]
+name = "nf-soft"
+description = "Forma NF: soft shapes. puff (inflate any outline), round_extrude and pillow as watertight Forma meshes, from 2D regions (pure Rust, WebAssembly-safe)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+forma-core = { path = "../forma-core" }
+
+[dev-dependencies]
+nf-type = { path = "../nf-type" }
+
+[lints]
+workspace = true

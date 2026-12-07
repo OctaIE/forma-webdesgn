@@ -1,0 +1,16 @@
+[package]
+name = "nf-ops"
+description = "Forma NF: registers the type and soft-shape operations (font, text_outline, svg_outline, puff, round_extrude, pillow) into Forma-Pipe."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+forma-core = { path = "../forma-core" }
+forma-lang = { path = "../forma-lang" }
+nf-type = { path = "../nf-type" }
+nf-soft = { path = "../nf-soft" }
+
+[lints]
+workspace = true

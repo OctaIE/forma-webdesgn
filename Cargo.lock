@@ -91,6 +91,50 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "nf-cli"
+version = "0.4.5"
+dependencies = [
+ "forma-core",
+ "forma-lang",
+ "nf-ops",
+ "nf-web",
+ "serde_json",
+]
+
+[[package]]
+name = "nf-ops"
+version = "0.4.5"
+dependencies = [
+ "forma-core",
+ "forma-lang",
+ "nf-soft",
+ "nf-type",
+]
+
+[[package]]
+name = "nf-soft"
+version = "0.4.5"
+dependencies = [
+ "forma-core",
+ "nf-type",
+]
+
+[[package]]
+name = "nf-type"
+version = "0.4.5"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "nf-web"
+version = "0.4.5"
+dependencies = [
+ "forma-core",
+ "serde_json",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"

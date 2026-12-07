@@ -7,6 +7,9 @@
 
 pub mod compact;
 pub mod pipeline;
+pub mod registry;
+
+pub use pipeline::Val as Value;
 
 use forma_core::{Observation, Scene};
 #[cfg(not(target_arch = "wasm32"))]
@@ -111,7 +114,7 @@ pub fn op_usage_hint(name: &str) -> Option<&'static str> {
         "load" | "import" => Some("load(\"path.glb|obj|stl\", yup=)"),
         "group" => Some("group(\"parent/child\") or group(\"parent/child\", [\"a\", \"b\"])"),
         "inst" | "instance" => Some("inst(proto, at=[(x,y,z),...], rot=[(rx,ry,rz),...], scale=, group=, name=)"),
-        _ => None,
+        other => registry::usage(other),
     }
 }
 
@@ -153,7 +156,14 @@ pub fn spec_topic(topic: &str) -> Result<&'static str, String> {
              - Pass `scene: true` to MCP `export` (or `--scene` in `forma eval` / `forma render` / `forma draw`) to export ALL named parts & instances together (`.glb`/`.blend` hierarchy, `.obj` `o <name>` groups, multi-`<object>` `.3mf`, multi-solid `.step`, combined `.stl`, and full-scene `.png`/`.svg` previews). Without `--scene`, only the last-modified part exports.\n\
              - Prefix temporary/helper meshes with `_` (e.g. `_bar = ...`) so they stay local and do not appear in `scene.parts` or `scene: true` exports; remove an existing named part or instance set with `del(\"name\")`."
         ),
-        other => Err(format!("unknown spec topic '{other}' (valid: deform, curves, uv, remesh, scene)")),
+        other => {
+            if let Some(text) = registry::topic(other) {
+                return Ok(text);
+            }
+            let mut valid = vec!["deform", "curves", "uv", "remesh", "scene"];
+            valid.extend(registry::topic_names());
+            Err(format!("unknown spec topic '{other}' (valid: {})", valid.join(", ")))
+        }
     }
 }
 

@@ -179,8 +179,9 @@ fn tokenize(src: &str) -> Result<Vec<(Tok, usize)>, String> {
     Ok(out)
 }
 
+/// A Forma-Pipe value. Public so extension crates (see [`crate::registry`]) can read arguments.
 #[derive(Debug, Clone)]
-enum Val {
+pub enum Val {
     Num(f64),
     Bool(bool),
     Str(String),
@@ -189,26 +190,26 @@ enum Val {
 }
 
 impl Val {
-    fn as_num(&self, ctx: &str) -> Result<f64, String> {
+    pub fn as_num(&self, ctx: &str) -> Result<f64, String> {
         match self {
             Val::Num(n) => Ok(*n),
             _ => Err(format!("{ctx}: expected number")),
         }
     }
-    fn as_bool(&self, ctx: &str) -> Result<bool, String> {
+    pub fn as_bool(&self, ctx: &str) -> Result<bool, String> {
         match self {
             Val::Bool(b) => Ok(*b),
             Val::Num(n) => Ok(*n != 0.0),
             _ => Err(format!("{ctx}: expected bool")),
         }
     }
-    fn as_str(&self, ctx: &str) -> Result<&str, String> {
+    pub fn as_str(&self, ctx: &str) -> Result<&str, String> {
         match self {
             Val::Str(s) => Ok(s.as_str()),
             _ => Err(format!("{ctx}: expected string")),
         }
     }
-    fn as_vec3(&self, ctx: &str) -> Result<Vec3, String> {
+    pub fn as_vec3(&self, ctx: &str) -> Result<Vec3, String> {
         match self {
             Val::List(v) if v.len() == 3 => Ok(Vec3::new(
                 v[0].as_num(ctx)?,
@@ -218,7 +219,7 @@ impl Val {
             _ => Err(format!("{ctx}: expected 3-tuple (x, y, z)")),
         }
     }
-    fn as_rgba(&self, ctx: &str) -> Result<[f32; 4], String> {
+    pub fn as_rgba(&self, ctx: &str) -> Result<[f32; 4], String> {
         match self {
             Val::List(v) if v.len() == 3 => Ok([
                 v[0].as_num(ctx)? as f32,
@@ -235,7 +236,7 @@ impl Val {
             _ => Err(format!("{ctx}: expected RGB (r, g, b) or RGBA (r, g, b, a) tuple")),
         }
     }
-    fn as_vec3_list(&self, ctx: &str) -> Result<Vec<Vec3>, String> {
+    pub fn as_vec3_list(&self, ctx: &str) -> Result<Vec<Vec3>, String> {
         match self {
             Val::List(v) if v.len() == 3 && matches!(v[0], Val::Num(_)) => {
                 Ok(vec![self.as_vec3(ctx)?])
@@ -250,7 +251,7 @@ impl Val {
             _ => Err(format!("{ctx}: expected (x,y,z) or [(x,y,z), ...]")),
         }
     }
-    fn as_vec2_list(&self, ctx: &str) -> Result<Vec<(f64, f64)>, String> {
+    pub fn as_vec2_list(&self, ctx: &str) -> Result<Vec<(f64, f64)>, String> {
         match self {
             Val::List(items) => {
                 let mut out = Vec::with_capacity(items.len());
@@ -267,7 +268,7 @@ impl Val {
             _ => Err(format!("{ctx}: expected list of (a, b) pairs")),
         }
     }
-    fn as_mesh(&self, ctx: &str) -> Result<PolyMesh, String> {
+    pub fn as_mesh(&self, ctx: &str) -> Result<PolyMesh, String> {
         match self {
             Val::Mesh(m) => Ok(m.clone()),
             _ => Err(format!("{ctx}: expected mesh")),
@@ -553,6 +554,11 @@ fn is_bare_selector_kw(id: &str) -> bool {
             | "mid"
             | "max"
     )
+}
+
+/// True for names the built-in dispatch handles (extensions may not shadow them).
+pub(crate) fn is_builtin_op_name(name: &str) -> bool {
+    CALL_NAMES.contains(&name) || PIPE_OP_NAMES.contains(&name)
 }
 
 fn is_builtin_name(name: &str) -> bool {
@@ -1991,9 +1997,25 @@ impl<'a> Parser<'a> {
                     .map_err(|e| format!("{ctx}: {e}"))?
             }
             _ => {
-                let mut known: Vec<&str> = CALL_NAMES.to_vec();
-                known.extend_from_slice(PIPE_OP_NAMES);
-                return Err(format!("{ctx}: unknown function '{name}'{}", unknown_name_hint(name, &known)));
+                if let Some(ext) = crate::registry::lookup(name, crate::registry::ExtKind::Call) {
+                    match self.eval_ext(&ext, None, &pos, &kw, &ctx, op_id, &[ "rot", "rotate", "at", "center", "z0"])? {
+                        Val::Mesh(m) => m,
+                        other => return Ok(other),
+                    }
+                } else if let Some(ext) = crate::registry::lookup(name, crate::registry::ExtKind::Pipe) {
+                    // Functional form of an extension pipe op: name(mesh, ...).
+                    if pos.is_empty() {
+                        return Err(format!("{ctx}: requires target mesh as first argument (or use `mesh | {name}(...)`)"));
+                    }
+                    let mut rest = pos;
+                    let base = rest.remove(0).as_mesh(&ctx)?;
+                    return self.eval_ext(&ext, Some(base), &rest, &kw, &ctx, op_id, &[]);
+                } else {
+                    let mut known: Vec<&str> = CALL_NAMES.to_vec();
+                    known.extend_from_slice(PIPE_OP_NAMES);
+                    known.extend(crate::registry::names());
+                    return Err(format!("{ctx}: unknown function '{name}'{}", unknown_name_hint(name, &known)));
+                }
             }
         };
 
@@ -2484,8 +2506,50 @@ impl<'a> Parser<'a> {
                 self.pending_group = Some(path.to_string());
                 Ok(mesh)
             }
-            _ => Err(format!("{ctx}: unknown pipeline op '{op_name}'{}", unknown_name_hint(op_name, PIPE_OP_NAMES))),
+            _ => {
+                if let Some(ext) = crate::registry::lookup(op_name, crate::registry::ExtKind::Pipe) {
+                    return self.eval_ext(&ext, Some(mesh), &pos, &kw, &ctx, op_id, &[])?.as_mesh(&ctx);
+                }
+                let mut known: Vec<&str> = PIPE_OP_NAMES.to_vec();
+                known.extend(crate::registry::names());
+                Err(format!("{ctx}: unknown pipeline op '{op_name}'{}", unknown_name_hint(op_name, &known)))
+            }
         }
+    }
+
+    /// Run a registered extension with the same argument validation as built-ins.
+    #[expect(clippy::too_many_arguments, reason = "mirrors the built-in dispatch inputs")]
+    fn eval_ext(
+        &mut self,
+        ext: &crate::registry::ExtOp,
+        input: Option<PolyMesh>,
+        pos: &[Val],
+        kw: &HashMap<String, Val>,
+        ctx: &str,
+        op_id: u32,
+        extra_kwargs: &[&str],
+    ) -> Result<Val, String> {
+        let mut allowed: Vec<&str> = ext.kwargs.to_vec();
+        allowed.extend_from_slice(extra_kwargs);
+        check_allowed_kwargs(kw, &allowed, ctx)?;
+        check_positional_count(pos.len(), Some(ext.max_positional), Some(&allowed), ctx)?;
+        let mut cx = crate::registry::ExtCtx {
+            scene: &mut *self.scene,
+            op_id,
+            ctx: ctx.to_string(),
+            touched_parts: Vec::new(),
+        };
+        let out = (ext.f)(&mut cx, input, pos, kw).map_err(|e| {
+            if e.contains("usage:") {
+                e
+            } else {
+                format!("{e} (usage: {})", ext.usage)
+            }
+        })?;
+        for part in std::mem::take(&mut cx.touched_parts) {
+            self.vars.remove(&part);
+        }
+        Ok(out)
     }
 }
 

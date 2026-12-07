@@ -9,6 +9,11 @@ members = [
     "crates/forma-wasm",
     "crates/forma-print",
     "crates/forma-cad",
+    "crates/nf-web",
+    "crates/nf-type",
+    "crates/nf-soft",
+    "crates/nf-ops",
+    "crates/nf-cli",
 ]
 default-members = [
     "crates/forma-core",
